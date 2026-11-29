@@ -1,12 +1,20 @@
 package com.buy01.orders.service;
 
 import java.util.ArrayList;
+import java.util.Optional;
+
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 import com.buy01.orders.repository.CartRepository;
 
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import com.buy01.orders.client.ProductClient;
+import com.buy01.orders.model.dto.CartStatus;
 import com.buy01.orders.model.dto.CartUpdateRequest;
 import com.buy01.orders.model.dto.ProductResponse;
 import lombok.Data;
@@ -22,6 +30,7 @@ import com.buy01.orders.common.Product;
 public class CartService {
     private final CartRepository cartRepository;
     private final ProductClient productClient;
+    private final MongoTemplate mongoTemplate;
 
     public void addToCart(String username, String productId) {
         System.out.println("Adding product to cart: " + productId + " for user: " + username);
@@ -76,6 +85,23 @@ public class CartService {
                 .findFirst()
                 .orElseThrow(() -> new ProductNotFoundException("Product not found in the cart"));
         productToUpdate.setQuantity(request.getQuantity());
+        cartRepository.save(cart);
+    }
+
+    // find Available Cart By Username Then Make The Status Checking_Out For Protect Duplicate Order 
+    public Cart loadAndModifyCart(String username) {
+        Query q = new Query(Criteria.where("username").is(username)
+                .and("status").is(CartStatus.AVAILABLE));
+        Update u = new Update()
+                .set("status", CartStatus.CHECKING_OUT);
+        Cart cart = mongoTemplate.findAndModify(q, u,
+                FindAndModifyOptions.options().returnNew(true), Cart.class);
+        return cart;
+    }
+
+    public void releaseCart(String username) {
+        Cart cart = cartRepository.findByUsername(username).orElseThrow(() -> new CartNotFoundException("Cart not found"));
+        cart.setStatus(CartStatus.AVAILABLE);
         cartRepository.save(cart);
     }
 

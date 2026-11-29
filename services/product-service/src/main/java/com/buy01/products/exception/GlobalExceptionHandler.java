@@ -13,10 +13,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
-
+import com.buy01.events.exception.OutOfStockException;
 import com.buy01.products.dto.ErrorResponse;
+import com.buy01.events.order.CheckoutResponse;
 
 import java.time.Instant;
+import java.util.List;
 
 @Slf4j
 @RestControllerAdvice
@@ -45,6 +47,11 @@ public class GlobalExceptionHandler {
 
         return buildResponse(HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST",
                 "Request body is missing or malformed", request);
+    }
+
+    @ExceptionHandler(OutOfStockException.class)
+    public ResponseEntity<List<CheckoutResponse>> handleOutOfStock(OutOfStockException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getItems());
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

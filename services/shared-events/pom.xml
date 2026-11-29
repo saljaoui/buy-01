@@ -13,5 +13,19 @@
 
     <artifactId>shared-events</artifactId>
     <name>Shared Events</name>
+    
+    <dependencies>
+       <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.30</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+        <groupId>org.mongodb</groupId>
+            <artifactId>bson</artifactId>
+            <version>5.2.1</version>
+        </dependency>
+    </dependencies>
 
 </project>

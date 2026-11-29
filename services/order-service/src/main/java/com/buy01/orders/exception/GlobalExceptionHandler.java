@@ -1,5 +1,6 @@
 package com.buy01.orders.exception;
 
+import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import com.buy01.orders.model.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import com.buy01.events.exception.OutOfStockException;
+import com.buy01.events.order.CheckoutResponse;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -25,6 +28,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler (CartNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleCartNotFound(CartNotFoundException ex, HttpServletRequest request) {
         return buildResponse(HttpStatus.NOT_FOUND, "Cart_Not_Found", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler (EmptyCartException.class)
+    public ResponseEntity<ErrorResponse> handleCartNotFound(EmptyCartException ex, HttpServletRequest request) {
+        return buildResponse(HttpStatus.BAD_REQUEST, "Empty_Cart", ex.getMessage(), request);
+    }
+
+    @ExceptionHandler(OutOfStockException.class)
+    public ResponseEntity<List<CheckoutResponse>> handleOutOfStock(OutOfStockException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getItems());
     }
 
     @ExceptionHandler (MethodArgumentNotValidException.class)

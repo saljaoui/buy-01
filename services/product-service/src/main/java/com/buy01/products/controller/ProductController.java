@@ -3,7 +3,7 @@ package com.buy01.products.controller;
 import com.buy01.products.dto.ProductRequest;
 import com.buy01.products.dto.ProductResponse;
 import com.buy01.products.service.ProductService;
-
+import java.util.List;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.buy01.events.order.CheckoutResponse;
 
 @RestController
 @RequestMapping("/api/products")
@@ -71,5 +72,16 @@ public class ProductController {
         String userId = authentication.getName();
         productService.delete(id, userId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/collections")
+    public ResponseEntity<List<ProductResponse>> findAllProductsByIds(@RequestBody List<String> ids, Authentication authentication) {
+        return ResponseEntity.ok().body(this.productService.getAllProductsByIds(ids, authentication.getName()));
+    }
+
+    @PostMapping("/reserve")
+    public ResponseEntity<?> reserveInventory(@RequestBody List<CheckoutResponse> items) {
+        this.productService.reserveInventory(items);
+        return ResponseEntity.ok().body("reserved successfuly");
     }
 }

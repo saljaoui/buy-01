@@ -6,6 +6,8 @@ import com.buy01.products.event.ProductEventPublisher;
 import com.buy01.products.exception.ProductNotFoundException;
 import com.buy01.products.model.Product;
 import com.buy01.products.repository.ProductRepository;
+
+import org.bson.types.Decimal128;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,7 +43,7 @@ class ProductServiceTest {
                 .id("p1")
                 .name("Laptop")
                 .description("A laptop")
-                .price(999.0)
+                .price(new Decimal128(BigDecimal.valueOf(999.0)))
                 .quantity(5)
                 .userId("seller1")
                 .build();
@@ -69,7 +72,7 @@ class ProductServiceTest {
         ProductRequest request = new ProductRequest();
         request.setName("Laptop");
         request.setDescription("A laptop");
-        request.setPrice(999.0);
+        request.setPrice(new Decimal128(BigDecimal.valueOf(999.0)));
         request.setQuantity(5);
         when(productRepository.save(any(Product.class))).thenReturn(sampleProduct());
 

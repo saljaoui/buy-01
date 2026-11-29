@@ -1,5 +1,6 @@
 package com.buy01.products.model;
 
+import org.bson.types.Decimal128;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -18,7 +19,7 @@ public class Product {
     private String id;
     private String name;
     private String description;
-    private Double price;
+    private Decimal128 price;
     private int quantity;
     @Indexed
     private String userId;
